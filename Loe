@@ -1,0 +1,39 @@
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- ค่าปรับแต่งความเร็วและแรงกระโดด
+local NORMAL_SPEED = 16
+local FAST_SPEED = 40
+local NORMAL_JUMP = 50
+local HIGH_JUMP = 100
+
+local isFast = false
+
+local function getHumanoid()
+    local character = player.Character or player.CharacterAdded:Wait()
+    return character:WaitForChild("Humanoid")
+end
+
+-- กดปุ่ม Left Shift เพื่อเปิด/ปิด โหมดวิ่งไว
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.LeftShift then
+        local humanoid = getHumanoid()
+        isFast = not isFast
+        humanoid.WalkSpeed = isFast and FAST_SPEED or NORMAL_SPEED
+    elseif input.KeyCode == Enum.KeyCode.Space and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+        -- กด Ctrl + Space เพื่อกระโดดสูง
+        local humanoid = getHumanoid()
+        humanoid.UseJumpPower = true
+        humanoid.JumpPower = HIGH_JUMP
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.Space then
+        local humanoid = getHumanoid()
+        humanoid.JumpPower = NORMAL_SPEED
+    end
+end)
